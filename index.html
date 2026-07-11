@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SISUM TU</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        [v-cloak] { display: none; }
+    </style>
+</head>
+<body class="bg-emerald-50 font-sans antialiased">
+
+    <!-- ========================================== -->
+    <!-- 1. HALAMAN LOGIN (DUMMY)                   -->
+    <!-- ========================================== -->
+    <div id="loginPage" class="flex items-center justify-center min-h-screen">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-md border-t-8 border-emerald-700">
+            <div class="text-center mb-8">
+                <div class="bg-emerald-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="fas fa-university text-emerald-700 text-2xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-gray-800">Selamat Datang</h1>
+                <p class="text-gray-500 text-sm">Silakan login ke akun SISUM TU</p>
+                <p class="text-xs text-amber-600 mt-2 bg-amber-50 p-1 rounded border border-amber-200">💡 Hint: Gunakan username <b>admin</b> & password <b>admin123</b></p>
+            </div>
+
+            <form id="formLogin" onsubmit="handleLogin(event)">
+                <div class="mb-5">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Username</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        <input type="text" id="loginUsername" class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none transition" placeholder="Masukkan username" required>
+                    </div>
+                </div>
+
+                <div class="mb-6">
+                    <label class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                        <input type="password" id="loginPassword" class="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none transition" placeholder="********" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 rounded-lg shadow-lg transition duration-300 transform hover:-translate-y-1">
+                    MASUK KE SISTEM
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- ========================================== -->
+    <!-- 2. LAYOUT UTAMA (DASHBOARD & FORM)         -->
+    <!-- ========================================== -->
+    <div id="mainLayout" class="hidden min-h-screen flex">
+        
+        <!-- SIDEBAR -->
+        <aside class="w-64 bg-emerald-800 text-white hidden md:block shadow-xl">
+            <div class="p-6 text-center border-b border-emerald-700">
+                <h1 class="text-2xl font-bold tracking-wider">SISUM <span class="font-light text-emerald-300">TU</span></h1>
+            </div>
+            <nav class="mt-6 px-4 space-y-1">
+                <button onclick="switchView('dashboard')" id="nav-dashboard" class="w-full flex items-center p-3 bg-emerald-700 rounded-lg text-left transition shadow-inner">
+                    <i class="fas fa-home mr-3 w-5"></i> Dashboard
+                </button>
+                <button onclick="switchView('suratMasuk')" id="nav-suratMasuk" class="w-full flex items-center p-3 hover:bg-emerald-700 rounded-lg text-left transition">
+                    <i class="fas fa-envelope-open-text mr-3 w-5"></i> Surat Masuk
+                </button>
+                <button onclick="switchView('suratKeluar')" id="nav-suratKeluar" class="w-full flex items-center p-3 hover:bg-emerald-700 rounded-lg text-left transition">
+                    <i class="fas fa-paper-plane mr-3 w-5"></i> Surat Keluar
+                </button>
+                <div class="border-t border-emerald-700 my-4"></div>
+                <button onclick="handleLogout()" class="w-full flex items-center p-3 hover:bg-red-700 rounded-lg text-left transition text-emerald-200 hover:text-white">
+                    <i class="fas fa-sign-out-alt mr-3 w-5"></i> Keluar
+                </button>
+            </nav>
+        </aside>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 p-8 overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800" id="welcomeTitle">Selamat Datang, di Dashboard SISUM TU 👋</h2>
+                    <p class="text-sm text-gray-500">Role: <span class="font-semibold text-emerald-700">pimpinan</span></p>
+                </div>
+                <!-- TOMBOL RESET DATA DUMMY -->
+                <button onclick="resetToDefaultDummy()" class="bg-amber-500 hover:bg-amber-600 text-white font-bold py-2 px-4 rounded-xl text-xs shadow transition">
+                    <i class="fas fa-sync-alt mr-1"></i> Reset Data Dummy
+                </button>
+            </div>
+
+            <!-- VIEW: DASHBOARD PANEL -->
+            <div id="view-dashboard" class="space-y-6">
+                <!-- KOTAK STATISTIK -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-emerald-600 flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-xs font-bold uppercase">Surat Masuk</p>
+                            <h3 class="text-3xl font-bold text-gray-800 mt-1" id="stat-masuk">0</h3>
+                        </div>
+                        <div class="bg-emerald-50 p-3 rounded-xl text-emerald-700"><i class="fas fa-envelope text-xl"></i></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-blue-600 flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-xs font-bold uppercase">Surat Keluar</p>
+                            <h3 class="text-3xl font-bold text-gray-800 mt-1" id="stat-keluar">0</h3>
+                        </div>
+                        <div class="bg-blue-50 p-3 rounded-xl text-blue-700"><i class="fas fa-paper-plane text-xl"></i></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-amber-500 flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-xs font-bold uppercase">Menunggu TTD</p>
+                            <h3 class="text-3xl font-bold text-gray-800 mt-1" id="stat-ttd">0</h3>
+                        </div>
+                        <div class="bg-amber-50 p-3 rounded-xl text-amber-600"><i class="fas fa-file-signature text-xl"></i></div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-purple-600 flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-xs font-bold uppercase">Arsip Selesai</p>
+                            <h3 class="text-3xl font-bold text-gray-800 mt-1" id="stat-selesai">0</h3>
+                        </div>
+                        <div class="bg-purple-50 p-3 rounded-xl text-purple-700"><i class="fas fa-archive text-xl"></i></div>
+                    </div>
+                </div>
+
+                <!-- TABEL AKTIVITAS TERBARU -->
+                <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
+                    <div class="p-6 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
+                        <h4 class="font-bold text-gray-700"><i class="fas fa-history text-emerald-700 mr-2"></i> Aktivitas Surat Terbaru</h4>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-gray-100 text-gray-600 text-xs font-bold uppercase border-b">
+                                    <th class="p-4">Jenis</th>
+                                    <th class="p-4">No. Surat / Agenda</th>
+                                    <th class="p-4">Asal / Tujuan</th>
+                                    <th class="p-4">Perihal</th>
+                                    <th class="p-4">Status / Berkas</th>
+                                    <th class="p-4 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="table-aktivitas" class="text-sm text-gray-600 divide-y">
+                                <!-- Data diisi via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VIEW: SURAT MASUK (REGISTRASI) -->
+            <div id="view-suratMasuk" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <div class="bg-emerald-700 p-6 text-white">
+                        <h3 class="text-xl font-bold flex items-center"><i class="fas fa-file-import mr-3"></i> Registrasi Surat Masuk Baru</h3>
+                    </div>
+                    <form onsubmit="saveSuratMasuk(event)" class="p-6 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">No. Agenda Internal</label>
+                                <input type="text" id="sm_no_agenda" placeholder="Contoh: 001/TU-M/2026" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">No. Surat Asli</label>
+                                <input type="text" id="sm_no_surat" placeholder="Masukkan nomor asli surat" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal Surat</label>
+                                <input type="date" id="sm_tgl_surat" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Asal Surat / Pengirim</label>
+                                <input type="text" id="sm_asal" placeholder="Contoh: Universitas Indonesia" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Perihal</label>
+                            <textarea id="sm_perihal" rows="2" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" required></textarea>
+                        </div>
+                        <div class="p-4 bg-emerald-50 border border-dashed border-emerald-300 rounded-xl text-center">
+                            <label class="block text-sm font-bold text-emerald-800 mb-1">Upload Berkas Lampiran</label>
+                            <input type="file" id="sm_file" accept="image/*,.pdf" onchange="encodeImageFileAsURL(this, 'sm_base64')" class="mx-auto text-xs">
+                            <input type="hidden" id="sm_base64">
+                        </div>
+                        <div class="flex justify-end"><button type="submit" class="bg-emerald-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-emerald-700 shadow">Simpan Surat Masuk</button></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- VIEW: SURAT KELUAR (REGISTRASI) -->
+            <div id="view-suratKeluar" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <div class="bg-emerald-700 p-6 text-white">
+                        <h3 class="text-xl font-bold flex items-center"><i class="fas fa-paper-plane mr-3"></i> Registrasi Surat Keluar Baru</h3>
+                    </div>
+                    <form onsubmit="saveSuratKeluar(event)" class="p-6 space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Nomor Surat Keluar</label>
+                                <input type="text" id="sk_no_surat" placeholder="Contoh: 045/D-SK/TU-KM/V/2026" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Tanggal Surat</label>
+                                <input type="date" id="sk_tgl_surat" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" required>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Tujuan Surat</label>
+                                <input type="text" id="sk_tujuan" placeholder="Contoh: Dinas Pendidikan" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Perihal</label>
+                            <textarea id="sk_perihal" rows="2" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" required></textarea>
+                        </div>
+                        <div class="p-4 bg-emerald-50 border border-dashed border-emerald-300 rounded-xl text-center">
+                            <label class="block text-sm font-bold text-emerald-800 mb-1">Upload Draft Surat Awal</label>
+                            <input type="file" id="sk_file" accept="image/*,.pdf" onchange="encodeImageFileAsURL(this, 'sk_base64')" class="mx-auto text-xs">
+                            <input type="hidden" id="sk_base64">
+                        </div>
+                        <div class="flex justify-end"><button type="submit" class="bg-emerald-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-emerald-700 shadow">Simpan Surat Keluar</button></div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- VIEW: POPUP / MODAL UPDATE TTD -->
+            <div id="modal-ttd" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+                <div class="bg-white w-full max-w-md rounded-2xl shadow-xl overflow-hidden border border-emerald-100 animate-slide-up">
+                    <div class="bg-emerald-800 p-6 text-white">
+                        <h2 class="text-xl font-bold flex items-center"><i class="fas fa-file-signature mr-3"></i> Pengesahan Surat (Update TTD)</h2>
+                    </div>
+                    <form onsubmit="processSigning(event)" class="p-6 space-y-4">
+                        <input type="hidden" id="modal-sk-id">
+                        <div class="bg-gray-50 p-4 rounded-lg text-sm border">
+                            <p class="text-gray-400 text-xs font-bold">No. Surat</p>
+                            <p id="modal-sk-no" class="font-mono text-emerald-700 font-bold mb-2"></p>
+                            <p class="text-gray-400 text-xs font-bold">Perihal</p>
+                            <p id="modal-sk-perihal" class="text-gray-700"></p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">Upload Berkas Ber-TTD Resmi (Ganti Foto)</label>
+                            <input type="file" id="modal-sk-file" accept="image/*,.pdf" onchange="encodeImageFileAsURL(this, 'modal_base64')" class="w-full p-2 border rounded-lg text-xs" required>
+                            <input type="hidden" id="modal_base64">
+                        </div>
+                        <div class="flex space-x-3 pt-4">
+                            <button type="button" onclick="closeSigningModal()" class="flex-1 py-2 text-sm font-bold text-gray-400 hover:text-gray-600">Batal</button>
+                            <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg font-bold shadow">Selesai & TTD</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 3. ENGINE LOGIKA UTAMA (JAVASCRIPT)        -->
+    <!-- ========================================== -->
+    <script>
+        // Cetakan Master Data Dummy Utama
+        const defaultData = {
+            surat_masuk: [
+                {
+                    id: 1718000000001,
+                    type: 'Masuk',
+                    no_agenda: '001/TU-M/2026',
+                    no_surat: 'Ref.102/UND-REK/VI/2026',
+                    tgl: '2026-06-15',
+                    asal_tujuan: 'Universitas Indonesia (Rektorat)',
+                    perihal: 'Undangan Rapat Koordinasi Kerja Sama Beasiswa Kampus Merdeka',
+                    file: 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&q=80&w=400'
+                },
+                {
+                    id: 1718000000002,
+                    type: 'Masuk',
+                    no_agenda: '002/TU-M/2026',
+                    no_surat: '045/Disdik/Set.1/V/2026',
+                    tgl: '2026-07-01',
+                    asal_tujuan: 'Dinas Pendidikan Provinsi',
+                    perihal: 'Pemberitahuan Akreditasi dan Sinkronisasi Data Dapodik Semester Genap',
+                    file: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=400'
+                }
+            ],
+            surat_keluar: [
+                {
+                    id: 1718000000003,
+                    type: 'Keluar',
+                    no_surat: '001/D-SK/TU-KM/VI/2026',
+                    tgl: '2026-06-20',
+                    asal_tujuan: 'Dekan Fakultas Ilmu Komputer',
+                    perihal: 'Surat Pengantar Permohonan Magang Industri Mahasiswa Akhir',
+                    file: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&q=80&w=400',
+                    status_ttd: 1
+                },
+                {
+                    id: 1718000000004,
+                    type: 'Keluar',
+                    no_surat: '002/D-SK/TU-KM/VII/2026',
+                    tgl: '2026-07-05',
+                    asal_tujuan: 'PT. Sinergi Tekno Utama',
+                    perihal: 'Permohonan Izin Kunjungan Industri Kelas Karyawan',
+                    file: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80&w=400',
+                    status_ttd: 0
+                }
+            ]
+        };
+
+        // Ambil data, kalau memori kosong, paksa isi defaultData agar langsung terisi otomatis
+        let database = JSON.parse(localStorage.getItem('sisum_db'));
+        if (!database || (database.surat_masuk.length === 0 && database.surat_keluar.length === 0)) {
+            database = JSON.parse(JSON.stringify(defaultData));
+            localStorage.setItem('sisum_db', JSON.stringify(database));
+        }
+
+        // Cek Status Login Saat Aplikasi Dibuka
+        window.onload = function() {
+            if(sessionStorage.getItem('isLoggedIn') === 'true') {
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('mainLayout').classList.remove('hidden');
+                renderDashboard();
+            }
+        }
+
+        // Fungsi Paksa Isi / Reset Ulang Data Contoh Semula
+        function resetToDefaultDummy() {
+            if(confirm("Apakah Anda ingin memulihkan ulang semua data dummy contoh?")) {
+                database = JSON.parse(JSON.stringify(defaultData));
+                saveToStorage();
+                renderDashboard();
+            }
+        }
+
+        // Fungsi Login Dummy
+        function handleLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('loginUsername').value;
+            const pass = document.getElementById('loginPassword').value;
+
+            if(user === 'admin' && pass === 'admin123') {
+                sessionStorage.setItem('isLoggedIn', 'true');
+                document.getElementById('loginPage').classList.add('hidden');
+                document.getElementById('mainLayout').classList.remove('hidden');
+                renderDashboard();
+            } else {
+                alert('Username atau password salah!');
+            }
+        }
+
+        // Fungsi Logout
+        function handleLogout() {
+            sessionStorage.removeItem('isLoggedIn');
+            document.getElementById('mainLayout').classList.add('hidden');
+            document.getElementById('loginPage').classList.remove('hidden');
+        }
+
+        // Navigasi Pindah Halaman/View Menu
+        function switchView(viewName) {
+            const views = ['dashboard', 'suratMasuk', 'suratKeluar'];
+            views.forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+                document.getElementById(`nav-${v}`).classList.remove('bg-emerald-700', 'shadow-inner');
+            });
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+            document.getElementById(`nav-${viewName}`).classList.add('bg-emerald-700', 'shadow-inner');
+            
+            if(viewName === 'dashboard') renderDashboard();
+        }
+
+        // Konversi File Upload Gambar ke Base64 String
+        function encodeImageFileAsURL(element, hiddenId) {
+            const file = element.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onloadend = function() {
+                document.getElementById(hiddenId).value = reader.result;
+            }
+            reader.readAsDataURL(file);
+        }
+
+        // Fungsi Simpan Surat Masuk
+        function saveSuratMasuk(e) {
+            e.preventDefault();
+            const newSurat = {
+                id: Date.now(),
+                type: 'Masuk',
+                no_agenda: document.getElementById('sm_no_agenda').value,
+                no_surat: document.getElementById('sm_no_surat').value,
+                tgl: document.getElementById('sm_tgl_surat').value,
+                asal_tujuan: document.getElementById('sm_asal').value,
+                perihal: document.getElementById('sm_perihal').value,
+                file: document.getElementById('sm_base64').value || 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&q=80&w=400'
+            };
+
+            database.surat_masuk.unshift(newSurat);
+            saveToStorage();
+            alert('Surat Masuk Berhasil Diregistrasi!');
+            e.target.reset();
+            document.getElementById('sm_base64').value = '';
+            switchView('dashboard');
+        }
+
+        // Fungsi Simpan Surat Keluar
+        function saveSuratKeluar(e) {
+            e.preventDefault();
+            const newSurat = {
+                id: Date.now(),
+                type: 'Keluar',
+                no_surat: document.getElementById('sk_no_surat').value,
+                tgl: document.getElementById('sk_tgl_surat').value,
+                asal_tujuan: document.getElementById('sk_tujuan').value,
+                perihal: document.getElementById('sk_perihal').value,
+                file: document.getElementById('sk_base64').value || 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&q=80&w=400',
+                status_ttd: 0 
+            };
+
+            database.surat_keluar.unshift(newSurat);
+            saveToStorage();
+            alert('Surat Keluar Berhasil Disimpan!');
+            e.target.reset();
+            document.getElementById('sk_base64').value = '';
+            switchView('dashboard');
+        }
+
+        // FUNGSI UTAMA: HAPUS DATA SURAT (Dari Array & LocalStorage)
+        function deleteSurat(id, type) {
+            if (confirm(`Apakah Anda yakin ingin menghapus arsip Surat ${type} ini?`)) {
+                if (type === 'Masuk') {
+                    database.surat_masuk = database.surat_masuk.filter(s => s.id !== id);
+                } else {
+                    database.surat_keluar = database.surat_keluar.filter(s => s.id !== id);
+                }
+                saveToStorage();
+                renderDashboard();
+            }
+        }
+
+        // Sinkronisasi Data ke Memori Browser
+        function saveToStorage() {
+            localStorage.setItem('sisum_db', JSON.stringify(database));
+        }
+
+        // Hitung Statistik & Render Isi Tabel Utama
+        function renderDashboard() {
+            const ttdCount = database.surat_keluar.filter(s => s.status_ttd === 0).length;
+            const selesaiCount = database.surat_keluar.filter(s => s.status_ttd === 1).length;
+
+            document.getElementById('stat-masuk').innerText = database.surat_masuk.length;
+            document.getElementById('stat-keluar').innerText = database.surat_keluar.length;
+            document.getElementById('stat-ttd').innerText = ttdCount;
+            document.getElementById('stat-selesai').innerText = selesaiCount;
+
+            // Gabungkan data dengan tombol aksi masing-masing
+            let gabungan = [
+                ...database.surat_masuk.map(s => ({...s, status_display: '<span class="px-2 py-1 text-xs bg-emerald-100 text-emerald-800 rounded-full font-bold">Terarsip</span>'})),
+                ...database.surat_keluar.map(s => {
+                    let btnAction = s.status_ttd === 1 
+                        ? '<span class="px-2 py-1 text-xs bg-purple-100 text-purple-800 rounded-full font-bold">Sah & TTD</span>' 
+                        : `<button onclick="openSigningModal(${s.id})" class="px-2 py-1 text-xs bg-amber-500 hover:bg-amber-600 text-white rounded font-bold transition"><i class="fas fa-signature mr-1"></i> TTD Sekarang</button>`;
+                    return {...s, status_display: btnAction};
+                })
+            ];
+
+            gabungan.sort((a,b) => b.id - a.id);
+
+            const tbody = document.getElementById('table-aktivitas');
+            tbody.innerHTML = '';
+
+            if(gabungan.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-gray-400 italic">Belum ada data surat. Silakan tambahkan lewat menu samping.</td></tr>`;
+                return;
+            }
+
+            gabungan.forEach(surat => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-4 font-bold ${surat.type === 'Masuk' ? 'text-emerald-700' : 'text-blue-700'}">
+                        <i class="fas ${surat.type === 'Masuk' ? 'fa-arrow-down' : 'fa-arrow-up'} mr-1"></i> ${surat.type}
+                    </td>
+                    <td class="p-4 font-mono font-bold">${surat.no_surat || surat.no_agenda}</td>
+                    <td class="p-4">${surat.asal_tujuan}</td>
+                    <td class="p-4 max-w-xs truncate" title="${surat.perihal}">${surat.perihal}</td>
+                    <td class="p-4 flex items-center space-x-3">
+                        ${surat.status_display}
+                        <a href="${surat.file}" target="_blank" class="text-gray-400 hover:text-emerald-700 text-base" title="Lihat Berkas Foto/Dokumen"><i class="fas fa-image"></i></a>
+                    </td>
+                    <td class="p-4 text-center">
+                        <button onclick="deleteSurat(${surat.id}, '${surat.type}')" class="text-red-500 hover:text-red-700 p-1 rounded transition" title="Hapus Surat">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Buka Jendela Pengesahan TTD
+        function openSigningModal(id) {
+            const surat = database.surat_keluar.find(s => s.id === id);
+            if(!surat) return;
+
+            document.getElementById('modal-sk-id').value = surat.id;
+            document.getElementById('modal-sk-no').innerText = surat.no_surat;
+            document.getElementById('modal-sk-perihal').innerText = surat.perihal;
+            document.getElementById('modal-ttd').classList.remove('hidden');
+        }
+
+        function closeSigningModal() {
+            document.getElementById('modal-ttd').classList.add('hidden');
+        }
+
+        // Proses Update File Foto Baru dan Ganti Status Jadi Sudah Ditandatangani
+        function processSigning(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('modal-sk-id').value);
+            const suratIndex = database.surat_keluar.findIndex(s => s.id === id);
+
+            if(suratIndex !== -1) {
+                const base64Input = document.getElementById('modal_base64').value;
+                if(base64Input) {
+                    database.surat_keluar[suratIndex].file = base64Input;
+                }
+                database.surat_keluar[suratIndex].status_ttd = 1;
+
+                saveToStorage();
+                alert('Surat Keluar Berhasil Ditandatangani & Berkas Diperbarui!');
+                closeSigningModal();
+                renderDashboard();
+            }
+        }
+    </script>
+</body>
+</html>
